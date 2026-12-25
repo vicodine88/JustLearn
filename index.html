@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just Learn</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#121212" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 740px;
+      margin: 24px auto 60px;
+      padding: 0 16px;
+      background: #121212;
+      color: #f3f4f6;
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #2e2e32;
+    }
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    button {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 0;
+      background: #323236;
+      color: #f3f4f6;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #424248; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary { background: #2563eb; }
+    button.primary:hover { background: #1d4ed8; }
+    button.success { background: #16a34a; }
+    button.success:hover { background: #15803d; }
+    button.danger { background: #3b1818; color: #f87171; }
+    button.active { background: #2563eb; }
+    button.ghost {
+      background: #1e1e22;
+      border: 1px solid #34343a;
+      color: #cbd5e1;
+      padding: 7px 11px;
+    }
+    button.chip {
+      background: #242429;
+      border: 1px solid #3f3f46;
+      color: #d1d5db;
+      padding: 6px 11px;
+      font-size: 13px;
+      border-radius: 999px;
+    }
+    button.chip.selected {
+      background: #1d4ed8;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+    .card {
+      background: #1c1c1e;
+      border: 1px solid #2e2e32;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    select, input[type="text"], input[type="password"], input[type="date"], input[type="number"], textarea {
+      background: #26262a;
+      border: 1px solid #3f3f46;
+      color: #f3f4f6;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input.full, textarea.full { width: 100%; margin-bottom: 8px; }
+    .level-box, .filter-group {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #2e2e32;
+    }
+    .level-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    .level-badge {
+      background: #26262a;
+      border: 1px solid #3f3f46;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #93c5fd;
+    }
+    input[type="range"] { width: 100%; accent-color: #2563eb; cursor: pointer; }
+    .title { font-size: 1.15rem; font-weight: 700; margin: 6px 0 8px; color: #fff; }
+    .desc {
+      margin: 8px 0 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #242429;
+      border-left: 3px solid #2563eb;
+      color: #e5e7eb;
+      white-space: pre-line;
+    }
+    .desc-main { margin: 0 0 14px; color: #e5e7eb; white-space: pre-line; }
+    .muted { color: #9ca3af; font-size: 13px; }
+    .err { color: #f87171; font-size: 13px; margin-top: 8px; }
+    .ok { color: #86efac; font-size: 13px; font-weight: 600; }
+    .hidden { display: none !important; }
+    .edit-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid #2e2e32; }
+    .sense-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #222631;
+      border: 1px solid #3b4963;
+      color: #dbeafe;
+      font-size: 13.5px;
+      white-space: pre-line;
+    }
+    .models-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #222226;
+      border: 1px solid #38383e;
+      font-size: 12.5px;
+      color: #d1d5db;
+      word-break: break-all;
+    }
+    .rev-item-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .rev-edit-panel { margin-top: 12px; padding-top: 12px; border-top: 1px solid #2e2e32; }
+    .quiz-option {
+      display: block; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px;
+      background: #252529; border: 1px solid #3a3a40; border-radius: 10px; color: #f3f4f6;
+      font-weight: 500; font-size: 14px; line-height: 1.45; white-space: pre-line;
+    }
+    .quiz-option.correct { background: #143622; border-color: #22c55e; color: #dcfce7; }
+    .quiz-option.wrong { background: #3b1818; border-color: #ef4444; color: #fee2e2; }
+    .surprise-banner {
+      background: linear-gradient(135deg, #1e293b 0%, #1c1c24 100%);
+      border: 1px solid #3b82f6; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .progress-bar { width: 100%; height: 6px; background: #2a2a30; border-radius: 999px; overflow: hidden; margin: 10px 0 14px; }
+    .progress-fill { height: 100%; background: #2563eb; transition: width 0.2s ease; }
+    .verdict-box { margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-size: 13.5px; white-space: pre-line; }
+    .verdict-box.pass { background: #132c1d; border: 1px solid #22c55e; color: #dcfce7; }
+    .verdict-box.fail { background: #2e171a; border: 1px solid #ef4444; color: #fee2e2; }
+    .ref-box { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #232328; border-left: 3px solid #60a5fa; font-size: 13px; color: #d1d5db; white-space: pre-line; }
+    .mistake-card { background: #231b1d; border: 1px solid #4c2328; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    .badge-fail { background: #3b1818; color: #fca5a5; border: 1px solid #7f1d1d; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+    .badge-ok { background: #143622; color: #86efac; border: 1px solid #166534; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Just Learn</h1>
+  <div class="tabs">
+    <button id="tabMain" class="active" type="button">Nauka</button>
+    <button id="tabReview" type="button">Powtórki (<span id="revCount">0</span>)</button>
+    <button id="tabQuiz" type="button">Testy</button>
+    <button id="tabDb" class="ghost" type="button">Baza</button>
+    <button id="toggleApiPanelBtn" class="ghost" type="button">⚙️ API</button>
+  </div>
+</header>
+<div id="apiPanel" class="card hidden">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <span style="font-weight:700; font-size:14px;">Konfiguracja Google AI Studio</span>
+    <button id="closeApiPanelBtn" class="ghost" type="button" style="padding:4px 9px;">✕ Schowaj</button>
+  </div>
+  <label for="apiKey" style="display:block; font-weight:600; margin-bottom:6px; font-size:13.5px;">Klucz API</label>
+  <div class="row">
+    <input id="apiKey" type="password" style="flex:1;" placeholder="Wklej klucz AIza..." />
+    <button id="toggleKey" type="button">Pokaż</button>
+  </div>
+  <div class="row" style="margin-top:10px;">
+    <label for="modelName" style="font-weight:600; font-size:13.5px;">Model:</label>
+    <input id="modelName" type="text" style="flex:1; min-width:180px;" placeholder="np. gemini-3.5-flash-lite" />
+    <button id="listModelsBtn" type="button">Pokaż dostępne modele</button>
+  </div>
+  <div id="modelsBox" class="models-box hidden"></div>
+</div>
+<section id="viewMain">
+  <div id="missingKeyNotice" class="card hidden" style="border-color:#3b82f6; background:#192132;">
+    <div class="row" style="justify-content:space-between;">
+      <span style="font-size:13.5px;">Brak klucza API — kliknij, aby wkleić swój klucz Google AI Studio.</span>
+      <button id="openApiFromNoticeBtn" class="primary" type="button">Ustaw klucz API</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <label for="topicSelect" style="font-weight:600;">Kategoria:</label>
+      <select id="topicSelect" style="flex:1; min-width:180px;"></select>
+      <button id="rollBtn" class="primary" type="button">🎲 Losuj</button>
+    </div>
+    <div class="level-box">
+      <div class="level-head">
+        <label for="levelSlider" style="font-weight:600;">Poziom trudności:</label>
+        <span id="levelBadge" class="level-badge">2 / 3</span>
+      </div>
+      <input id="levelSlider" type="range" min="1" max="3" step="1" value="2" />
+      <div id="levelHint" class="muted" style="margin-top:4px;"></div>
+    </div>
+    <div id="contentArea">
+      <div class="muted" style="margin-top:14px;">Wybierz kategorię i kliknij „Losuj” albo wrzuć własne hasło poniżej.</div>
+    </div>
+    <div id="actionRow" class="row hidden" style="margin-top:12px;">
+      <button id="rerollBtn" class="primary" type="button">↻ Reroll</button>
+      <button id="editBtn" type="button">✏️ Zredaguj</button>
+      <button id="approveBtn" class="success" type="button">✓ Zatwierdź</button>
+      <span id="savedBadge" class="ok hidden">✓ Dodano do powtórek</span>
+    </div>
+    <div id="editBox" class="edit-box hidden">
+      <input id="editTitle" class="full" placeholder="Słówko lub wyraz obcy..." />
+      <textarea id="editDesc" class="full" rows="3" placeholder="1–2 proste zdania..."></textarea>
+      <div class="row">
+        <button id="saveEditBtn" class="success" type="button">Zapisz zmiany</button>
+        <button id="checkSenseBtn" type="button">🔍 Sprawdź sens</button>
+      </div>
+      <div id="senseResult" class="sense-box hidden"></div>
+    </div>
+    <div id="errBox" class="err hidden"></div>
+  </div>
+  <div class="card">
+    <div class="rev-item-head" style="margin-bottom:8px;">
+      <div>
+        <div style="font-weight:700;">✍️ Dodaj z ręki</div>
+        <div class="muted">Wpisujesz własne tłumaczenie lub definicję.</div>
+      </div>
+      <button id="toggleManualBoxBtn" type="button">Rozwiń</button>
+    </div>
+    <div id="manualBox" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid #2e2e32;">
+      <div class="row" style="margin-bottom:8px;">
+        <label for="manualTopicSelect" class="muted" style="font-weight:600;">Kategoria:</label>
+        <select id="manualTopicSelect" style="flex:1; min-width:180px;"></select>
+      </div>
+      <input id="manualTitleInput" type="text" class="full" placeholder="Słówko lub wyraz obcy..." />
+      <textarea id="manualDescInput" class="full" rows="3" placeholder="Twoje tłumaczenie lub definicja..."></textarea>
+      <div class="row">
+        <button id="saveManualBtn" class="success" type="button">✓ Dodaj do powtórek</button>
+        <button id="checkManualSenseBtn" type="button">🔍 Sprawdź sens</button>
+        <span id="manualStatus" class="muted"></span>
+      </div>
+      <div id="manualSenseResult" class="sense-box hidden"></div>
+    </div>
+  </div>
+</section>
+<section id="viewReview" class="hidden">
+  <div class="card">
+    <div style="font-weight:600; margin-bottom:8px;">1. Wybierz kategorie:</div>
+    <div id="topicChips" class="row"></div>
+    <div class="filter-group">
+      <div class="row">
+        <button id="onlyFailedBtn" class="chip" type="button">⚠️ Tylko odrzucone</button>
+        <button id="modeAlphaBtn" class="chip selected" type="button">🔤 A–Ż</button>
+        <button id="modeRandomBtn" class="chip" type="button">🎲 Losowo</button>
+        <button id="reshuffleBtn" class="hidden" type="button">🔀 Tasuj</button>
+      </div>
+    </div>
+    <div class="filter-group row" style="justify-content:space-between;">
+      <div id="revStats" class="muted">Widoczne: 0 z 0</div>
+      <div class="row">
+        <button id="revealAllBtn" type="button">👁️ Odkryj</button>
+        <button id="hideAllBtn" type="button">🙈 Ukryj</button>
+        <button id="clearRevBtn" class="danger" type="button">Usuń bazę</button>
+      </div>
+    </div>
+  </div>
+  <div id="revList"></div>
+</section>
+<section id="viewQuiz" class="hidden">
+  <div id="quizSetupCard" class="card">
+    <div style="font-weight:700; font-size:1.05rem; margin-bottom:8px;">Egzamin z pamięci (AI)</div>
+    <div id="quizTopicChips" class="row" style="margin-bottom:10px;"></div>
+    <div class="row">
+      <input id="quizCountInput" type="number" min="1" max="500" value="10" style="width:100px;" />
+      <button id="startQuizBtn" class="primary" type="button">🎯 Start</button>
+    </div>
+    <div id="quizSetupErr" class="err hidden"></div>
+  </div>
+  <div id="quizRunCard" class="card hidden">
+    <div class="row" style="justify-content:space-between;">
+      <span id="quizProgressLabel" class="muted"></span>
+      <button id="abortQuizBtn" class="ghost" type="button">Przerwij</button>
+    </div>
+    <div class="progress-bar"><div id="quizProgressFill" class="progress-fill" style="width:0%;"></div></div>
+    <div id="quizQuestionMeta" class="muted"></div>
+    <div id="quizQuestionTitle" class="title"></div>
+    <textarea id="openAnswerInput" class="full" rows="3" placeholder="Odpowiedź z pamięci..."></textarea>
+    <button id="submitOpenAnswerBtn" class="primary" type="button">✓ Sprawdź (AI)</button>
+    <div id="openVerdictBox" class="verdict-box hidden"></div>
+    <div id="openRefBox" class="ref-box hidden"></div>
+    <div class="row" style="margin-top:12px; justify-content:flex-end;">
+      <button id="nextQuestionBtn" class="primary hidden" type="button">Dalej →</button>
+    </div>
+  </div>
+  <div id="quizResultCard" class="card hidden">
+    <div id="quizScoreSummary" class="title"></div>
+    <button id="retryQuizBtn" type="button">🔄 Nowy test</button>
+    <div id="quizMistakesList"></div>
+  </div>
+</section>
+<section id="viewDb" class="hidden">
+  <div class="card">
+    <div id="dbSummary" class="muted" style="margin-bottom:10px;"></div>
+    <div class="row">
+      <button id="exportJsonBtn" class="primary" type="button">💾 Backup JSON</button>
+      <button id="importJsonBtn" type="button">📥 Wczytaj JSON</button>
+      <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+    </div>
+    <div id="dbStatus" class="muted" style="margin-top:8px;"></div>
+  </div>
+</section>
+<script>
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const TOPIC_EN = 'Słówka z angielskiego';
+const TOPIC_FOREIGN = 'Słownik wyrazów obcych';
+const TOPICS = [TOPIC_EN, TOPIC_FOREIGN];
+const el = id => document.getElementById(id);
+const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getS = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const setS = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const parseArr = r => { try { const d = JSON.parse(r || '[]'); return Array.isArray(d) ? d : []; } catch { return []; } };
+const normTopic = t => String(t || '').toLowerCase().includes('obc') ? TOPIC_FOREIGN : TOPIC_EN;
+
+let review = parseArr(getS('jl_v3_rev'));
+let current = null, selectedTopics = [], quizSelectedTopics = [], revealed = {}, sortMode = 'alpha', onlyFailedReview = false, quizState = null;
+
+function saveReview() { el('revCount').textContent = review.length; setS('jl_v3_rev', JSON.stringify(review)); }
+function populateSelects() {
+  [el('topicSelect'), el('manualTopicSelect')].forEach(s => {
+    s.innerHTML = TOPICS.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  });
+}
+function switchTab(t) {
+  ['main','review','quiz','db'].forEach(k => {
+    el('view' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== t);
+  });
+  ['tabMain','tabReview','tabQuiz','tabDb'].forEach((id, i) => el(id).classList.toggle('active', ['main','review','quiz','db'][i] === t));
+  if (t === 'review') renderReview();
+  if (t === 'quiz') renderQuizSetup();
+  if (t === 'db') el('dbSummary').textContent = `Pozycji w bazie: ${review.length}`;
+}
+async function callGemini(prompt, temp=0.7) {
+  const key = el('apiKey').value.trim();
+  if (!key) throw new Error('Wklej klucz API w ⚙️ API.');
+  const model = (el('modelName').value.trim() || DEFAULT_MODEL).replace(/^models\//i,'');
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ contents:[{parts:[{text:prompt}]}], generationConfig:{temperature:temp, maxOutputTokens:600} })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || ('HTTP ' + res.status));
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+async function handleRoll() {
+  const topic = normTopic(el('topicSelect').value);
+  const lvl = el('levelSlider').value;
+  el('rollBtn').disabled = true;
+  el('contentArea').innerHTML = '<div class="muted" style="margin-top:12px;">Losuję...</div>';
+  try {
+    const prompt = topic === TOPIC_EN
+      ? `Poziom ${lvl}/3. Podaj jedno angielskie słówko lub frazę. Format:
+TYTUŁ: [słówko]
+OPIS: [tłumaczenie i przykład po polsku]`
+      : `Poziom ${lvl}/3. Podaj jeden wyraz obcy używany po polsku. Format:
+TYTUŁ: [wyraz]
+OPIS: [krótka definicja i przykład]`;
+    const raw = await callGemini(prompt, 0.9);
+    const title = (raw.match(/TYTUŁ:\s*(.+)/i)?.[1] || 'Hasło').trim();
+    const desc = (raw.match(/OPIS:\s*([\s\S]+)/i)?.[1] || raw).trim();
+    current = { topic, level: Number(lvl), title, desc, approved: false };
+    el('contentArea').innerHTML = `<div class="muted" style="margin-top:12px;">${esc(topic)} · ${lvl}/3</div><div class="title">${esc(title)}</div><div class="desc-main">${esc(desc)}</div>`;
+    el('actionRow').classList.remove('hidden');
+    el('savedBadge').classList.add('hidden');
+    el('approveBtn').disabled = false;
+  } catch (e) {
+    el('errBox').textContent = e.message;
+    el('errBox').classList.remove('hidden');
+  } finally { el('rollBtn').disabled = false; }
+}
+function renderReview() {
+  el('topicChips').innerHTML = ['Wszystko', ...TOPICS].map(t => {
+    const sel = t === 'Wszystko' ? !selectedTopics.length : selectedTopics.includes(t);
+    return `<button type="button" class="chip ${sel?'selected':''}" data-rtopic="${esc(t)}">${esc(t)}</button>`;
+  }).join('');
+  let list = review.filter(x => !selectedTopics.length || selectedTopics.includes(normTopic(x.topic)));
+  if (onlyFailedReview) list = list.filter(x => x.lastFailed);
+  if (sortMode === 'alpha') list.sort((a,b) => a.title.localeCompare(b.title,'pl'));
+  else list.sort(() => Math.random() - 0.5);
+  el('revStats').textContent = `Widoczne: ${list.length} z ${review.length}`;
+  el('revList').innerHTML = list.map(item => `
+    <div class="card">
+      <div class="rev-item-head">
+        <div><div class="muted">${esc(normTopic(item.topic))}</div><div class="title" style="margin:0;">${esc(item.title)}</div></div>
+        <div class="row">
+          <button type="button" data-revtoggle="${item.id}">${revealed[item.id]?'Ukryj':'Pokaż'}</button>
+          <button type="button" class="danger" data-revdel="${item.id}">Usuń</button>
+        </div>
+      </div>
+      ${revealed[item.id] ? `<div class="desc">${esc(item.desc)}</div>` : ''}
+    </div>
+  `).join('');
+}
+function renderQuizSetup() {
+  el('quizTopicChips').innerHTML = ['Wszystko', ...TOPICS].map(t => {
+    const sel = t === 'Wszystko' ? !quizSelectedTopics.length : quizSelectedTopics.includes(t);
+    return `<button type="button" class="chip ${sel?'selected':''}" data-qtopic="${esc(t)}">${esc(t)}</button>`;
+  }).join('');
+}
+function startQuiz() {
+  const pool = review.filter(x => !quizSelectedTopics.length || quizSelectedTopics.includes(normTopic(x.topic)));
+  if (!pool.length) { el('quizSetupErr').textContent = 'Brak haseł w bazie.'; el('quizSetupErr').classList.remove('hidden'); return; }
+  const count = Math.min(Number(el('quizCountInput').value) || 10, pool.length);
+  quizState = { qs: pool.sort(() => Math.random() - 0.5).slice(0, count), idx: 0, score: 0, mistakes: [] };
+  el('quizSetupCard').classList.add('hidden'); el('quizResultCard').classList.add('hidden'); el('quizRunCard').classList.remove('hidden');
+  renderQ();
+}
+function renderQ() {
+  const q = quizState.qs[quizState.idx];
+  el('quizProgressLabel').textContent = `Pytanie ${quizState.idx+1} / ${quizState.qs.length}`;
+  el('quizProgressFill').style.width = `${Math.round((quizState.idx/quizState.qs.length)*100)}%`;
+  el('quizQuestionMeta').textContent = normTopic(q.topic);
+  el('quizQuestionTitle').textContent = q.title;
+  el('openAnswerInput').value = ''; el('openAnswerInput').disabled = false;
+  el('openVerdictBox').classList.add('hidden'); el('openRefBox').classList.add('hidden'); el('nextQuestionBtn').classList.add('hidden');
+}
+async function evalQ() {
+  const q = quizState.qs[quizState.idx];
+  const ans = el('openAnswerInput').value.trim();
+  if (!ans) return;
+  const raw = await callGemini(`Oceń odpowiedź dla "${q.title}". Wzorzec: "${q.desc}". Odpowiedź: "${ans}". Format:
+DECYZJA: [TAK/NIE]
+KOMENTARZ: [krótko]`, 0.2);
+  const ok = /DECYZJA:\s*TAK/i.test(raw);
+  q.lastFailed = !ok; saveReview();
+  if (ok) quizState.score++; else quizState.mistakes.push({q, ans});
+  el('openVerdictBox').className = 'verdict-box ' + (ok?'pass':'fail');
+  el('openVerdictBox').textContent = (ok?'✓ KLEPNIĘTE':'✕ ODRZUCONE') + '
+' + raw;
+  el('openRefBox').textContent = 'Wzorzec: ' + q.desc;
+  el('openVerdictBox').classList.remove('hidden'); el('openRefBox').classList.remove('hidden');
+  el('nextQuestionBtn').classList.remove('hidden');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.rtopic) { const t=b.dataset.rtopic; selectedTopics = t==='Wszystko'?[]:(selectedTopics.includes(t)?selectedTopics.filter(x=>x!==t):[...selectedTopics,t]); renderReview(); }
+  if (b.dataset.qtopic) { const t=b.dataset.qtopic; quizSelectedTopics = t==='Wszystko'?[]:(quizSelectedTopics.includes(t)?quizSelectedTopics.filter(x=>x!==t):[...quizSelectedTopics,t]); renderQuizSetup(); }
+  if (b.dataset.revtoggle) { revealed[b.dataset.revtoggle] = !revealed[b.dataset.revtoggle]; renderReview(); }
+  if (b.dataset.revdel) { review = review.filter(x=>x.id!==b.dataset.revdel); saveReview(); renderReview(); }
+  switch (b.id) {
+    case 'tabMain': switchTab('main'); break;
+    case 'tabReview': switchTab('review'); break;
+    case 'tabQuiz': switchTab('quiz'); break;
+    case 'tabDb': switchTab('db'); break;
+    case 'toggleApiPanelBtn': case 'closeApiPanelBtn': case 'openApiFromNoticeBtn': el('apiPanel').classList.toggle('hidden'); break;
+    case 'toggleKey': el('apiKey').type = el('apiKey').type==='password'?'text':'password'; break;
+    case 'rollBtn': case 'rerollBtn': handleRoll(); break;
+    case 'approveBtn': if(current && !current.approved){ current.approved=true; review.unshift({...current, id:'i_'+Date.now(), lastFailed:false}); saveReview(); el('savedBadge').classList.remove('hidden'); b.disabled=true; } break;
+    case 'toggleManualBoxBtn': el('manualBox').classList.toggle('hidden'); break;
+    case 'saveManualBtn': { const t=el('manualTitleInput').value.trim(), d=el('manualDescInput').value.trim(); if(t&&d){ review.unshift({id:'i_'+Date.now(), topic:normTopic(el('manualTopicSelect').value), title:t, desc:d, lastFailed:false}); saveReview(); el('manualTitleInput').value=''; el('manualDescInput').value=''; el('manualStatus').textContent='✓ Dodano'; } } break;
+    case 'onlyFailedBtn': onlyFailedReview=!onlyFailedReview; renderReview(); break;
+    case 'modeAlphaBtn': sortMode='alpha'; renderReview(); break;
+    case 'modeRandomBtn': sortMode='random'; renderReview(); break;
+    case 'revealAllBtn': review.forEach(x=>revealed[x.id]=true); renderReview(); break;
+    case 'hideAllBtn': revealed={}; renderReview(); break;
+    case 'clearRevBtn': review=[]; saveReview(); renderReview(); break;
+    case 'startQuizBtn': startQuiz(); break;
+    case 'submitOpenAnswerBtn': evalQ(); break;
+    case 'nextQuestionBtn': if(++quizState.idx < quizState.qs.length) renderQ(); else { el('quizRunCard').classList.add('hidden'); el('quizResultCard').classList.remove('hidden'); el('quizScoreSummary').textContent=`Wynik: ${quizState.score} / ${quizState.qs.length}`; } break;
+    case 'abortQuizBtn': case 'retryQuizBtn': renderQuizSetup(); el('quizRunCard').classList.add('hidden'); el('quizResultCard').classList.add('hidden'); el('quizSetupCard').classList.remove('hidden'); break;
+    case 'exportJsonBtn': { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({review},null,2)],{type:'application/json'})); a.download='just-learn-backup.json'; a.click(); } break;
+    case 'importJsonBtn': el('importFileInput').click(); break;
+  }
+});
+el('apiKey').addEventListener('input', () => { setS('gemini_api_key', el('apiKey').value.trim()); el('missingKeyNotice').classList.toggle('hidden', !!el('apiKey').value.trim()); });
+el('modelName').addEventListener('input', () => setS('jl_model_name', el('modelName').value.trim()));
+el('levelSlider').addEventListener('input', () => el('levelBadge').textContent = el('levelSlider').value + ' / 3');
+el('importFileInput').addEventListener('change', e => { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); const arr=Array.isArray(d)?d:d.review; if(Array.isArray(arr)){ review=[...arr,...review]; saveReview(); el('dbStatus').textContent='✓ Wczytano'; } }catch{ el('dbStatus').textContent='Błąd JSON'; } }; r.readAsText(f); });
+
+el('apiKey').value = getS('gemini_api_key') || '';
+el('modelName').value = getS('jl_model_name') || DEFAULT_MODEL;
+el('missingKeyNotice').classList.toggle('hidden', !!el('apiKey').value.trim());
+populateSelects();
+saveReview();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
